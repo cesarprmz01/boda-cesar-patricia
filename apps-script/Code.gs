@@ -143,7 +143,36 @@ function avisar(personas) {
     '¡Te esperamos!'
   ].join('\n');
   correos.forEach(function (c) {
-    MailApp.sendEmail(c, 'Tu asistencia a la boda de Patricia y César', texto, { name: 'Patricia y César' });
+    MailApp.sendEmail(c, 'Tu asistencia a la boda de Patricia y César', texto, { name: 'Patricia y César', htmlBody: plantilla(nombres) });
   });
   return true;
+}
+
+/** Diseño del correo. */
+function plantilla(nombres) {
+  const web = 'https://cesarprmz01.github.io/boda-cesar-patricia/';
+  const serif = "font-family:'Cormorant Garamond',Georgia,serif;color:#29241F;";
+  const script = "font-family:'Great Vibes','Snell Roundhand',Georgia,serif;font-weight:400;color:#29241F;";
+  const regla = '<div style="width:70px;border-top:1px solid #B49A65;margin:26px auto"></div>';
+  function lugar(titulo, hora, sitio, dir, mapa) {
+    return regla + '<div style="font-size:24px;color:#8a7140">' + titulo + '</div><div style="font-size:34px">' + hora + '</div>' +
+      '<div style="font-size:19px;font-weight:bold">' + sitio + '</div><div style="font-size:17px">' + dir + '</div>' +
+      '<div style="margin-top:14px"><a href="' + mapa + '" style="display:inline-block;border:1px solid #B49A65;border-radius:30px;padding:10px 24px;color:#29241F;text-decoration:none;font-size:16px">Cómo llegar</a></div>';
+  }
+  return '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Great+Vibes&display=swap" rel="stylesheet">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#E5D5BB"><tr><td align="center" style="padding:24px 10px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F8F4EB" style="max-width:520px;border:1px solid #B49A65">' +
+    '<tr><td align="center" style="padding:30px 22px;text-align:center;line-height:1.45;' + serif + '">' +
+    '<img src="' + web + 'correo.jpg" width="440" alt="Patricia y César" style="display:block;width:100%;max-width:440px;height:auto;margin:0 auto">' +
+    '<h1 style="' + script + 'font-size:46px;line-height:1.1;margin:22px 0 4px">Patricia &amp; César</h1>' +
+    '<div style="font-size:20px">Sábado 30 de enero de 2027</div>' + regla +
+    '<div style="font-size:22px">¡Gracias por confirmar tu asistencia!</div>' +
+    '<div style="margin-top:18px;font-size:17px;color:#8a7140">Lugares reservados para</div>' +
+    nombres.map(function (n) { return '<div style="font-size:24px;font-weight:bold">' + n + '</div>'; }).join('') +
+    lugar('Ceremonia religiosa', '16:00', 'Templo del Señor de la Misericordia', 'La Loma de Valladolid, Aguascalientes', 'https://www.google.com/maps/search/?api=1&amp;query=22.012028,-102.309056') +
+    lugar('Recepción', '18:00', 'Tendenza Terraza/Jardín', 'San Miguel de Díaz 140, Jesús María, Ags.', 'https://www.google.com/maps/search/?api=1&amp;query=Tendenza+Terraza+Jardin+San+Miguel+de+Diaz+140+Jesus+Maria') +
+    regla + '<div style="font-size:19px">Cena 18:15 &nbsp;|&nbsp; Baile 20:00<br>Código de vestimenta: libre</div>' +
+    '<div style="margin-top:26px"><a href="' + web + '" style="display:inline-block;background:#29241F;border-radius:30px;padding:13px 30px;color:#F8F4EB;text-decoration:none;font-size:17px">Ver invitación</a></div>' +
+    '<div style="' + script + 'font-size:36px;margin-top:28px">¡Te esperamos!</div>' +
+    '</td></tr></table></td></tr></table>';
 }
