@@ -54,7 +54,10 @@ function doPost(e) {
       // El apóstrofo evita que un texto se interprete como fórmula.
       hoja.appendRow([new Date(), "'" + clave, f ? f.nombre : '', "'" + limpio(p.nombre, 80), "'" + limpio(p.correo, 120), d.asiste === true ? 'Sí' : 'No']);
     });
-    return json({ ok: true });
+    var enviado = false;
+    // Si el correo falla, la confirmación ya quedó guardada.
+    if (d.asiste === true) try { enviado = avisar(personas); } catch (err) { console.error(err); }
+    return json({ ok: true, correo: enviado });
   } finally {
     lock.releaseLock();
   }
@@ -104,4 +107,43 @@ function buscar(token) {
 
 function json(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** Correo de confirmación con las personas registradas y los datos de la boda. */
+function avisar(personas) {
+  // Solo letras en los nombres: así nadie puede usar el formulario para mandar enlaces ajenos.
+  const nombres = personas.map(function (p) {
+    return String(p.nombre || '').replace(/[^A-Za-zÀ-ÿ' -]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  });
+  const correos = personas.map(function (p) { return String(p.correo || '').trim().toLowerCase().slice(0, 120); })
+    .filter(function (c, i, todos) { return /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(c) && todos.indexOf(c) === i; });
+  if (!correos.length || MailApp.getRemainingDailyQuota() < correos.length) return false;
+  const texto = [
+    '¡Gracias por confirmar tu asistencia!',
+    '',
+    'Personas registradas:',
+    nombres.map(function (n) { return '• ' + n; }).join('\n'),
+    '',
+    'Boda de Patricia y César',
+    'Sábado 30 de enero de 2027',
+    '',
+    'Ceremonia religiosa · 16:00',
+    'Templo del Señor de la Misericordia, La Loma de Valladolid, Aguascalientes',
+    'https://www.google.com/maps/search/?api=1&query=22.012028,-102.309056',
+    '',
+    'Recepción · 18:00',
+    'Tendenza Terraza/Jardín, San Miguel de Díaz 140, Jesús María, Ags.',
+    'https://www.google.com/maps/search/?api=1&query=Tendenza+Terraza+Jardin+San+Miguel+de+Diaz+140+Jesus+Maria',
+    '',
+    'Cena 18:15 · Baile 20:00',
+    'Código de vestimenta: libre',
+    '',
+    'Invitación: https://cesarprmz01.github.io/boda-cesar-patricia/',
+    '',
+    '¡Te esperamos!'
+  ].join('\n');
+  correos.forEach(function (c) {
+    MailApp.sendEmail(c, 'Tu asistencia a la boda de Patricia y César', texto, { name: 'Patricia y César' });
+  });
+  return true;
 }

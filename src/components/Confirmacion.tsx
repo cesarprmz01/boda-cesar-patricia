@@ -14,6 +14,7 @@ export default function Confirmacion() {
   const [estado, setEstado] = useState<'cargando' | 'listo' | 'enviando' | 'enviado' | 'previo' | 'invalido' | 'red'>(yaConfirmo() ? 'previo' : servicio && token ? 'cargando' : 'listo')
   const [asiste, setAsiste] = useState(true)
   const [error, setError] = useState('')
+  const [correo, setCorreo] = useState(false)
   const [personas, setPersonas] = useState([{ nombre: '', correo: '' }])
   const maximo = familia?.cupos ?? 6
   const cambiar = (i: number, campo: 'nombre' | 'correo', v: string) =>
@@ -37,6 +38,7 @@ export default function Confirmacion() {
       if (r.yaRegistrado) { recordar(); setEstado('previo'); return }
       if (!r.ok) throw new Error(r.error)
       if (asiste) recordar()
+      setCorreo(r.correo === true)
       setEstado('enviado')
     } catch (err) {
       setError(err instanceof Error && !(err instanceof TypeError) ? err.message : 'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.')
@@ -56,7 +58,12 @@ export default function Confirmacion() {
   if (estado === 'cargando') return <p role="status">Buscando tu invitación…</p>
   if (estado === 'invalido') return <p role="alert">Este enlace no es válido. Pide a los novios que te lo envíen de nuevo.</p>
   if (estado === 'red') return <p role="alert">No pudimos cargar tu invitación. Revisa tu conexión y vuelve a abrir el enlace.</p>
-  if (estado === 'enviado') return <p role="status" className="text-[22px]">{asiste ? 'Asistencia confirmada. ¡Te esperamos!' : 'Respuesta registrada. Gracias por avisarnos.'}</p>
+  if (estado === 'enviado') return (
+    <div role="status">
+      <p className="text-[22px]">{asiste ? 'Asistencia confirmada. ¡Te esperamos!' : 'Respuesta registrada. Gracias por avisarnos.'}</p>
+      {correo && <p className="mt-3">Te enviamos los detalles por correo.</p>}
+    </div>
+  )
 
   return (
     <form onSubmit={enviar} className="mx-auto max-w-[300px] space-y-6 text-left">
