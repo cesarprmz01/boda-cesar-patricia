@@ -91,9 +91,10 @@ function lista(clave, id) {
   visitas.forEach(function (r) {
     if (!r[2]) return; // visitas anteriores al aviso: solo cuentan en el total
     const k = r[1] || r[2];
-    if (!grupos[k]) grupos[k] = { id: r[1], ips: {}, veces: 0 };
+    if (!grupos[k]) grupos[k] = { id: r[1], ips: {}, veces: 0, fechas: [] };
     grupos[k].ips[r[2]] = true;
     grupos[k].veces++;
+    grupos[k].fechas.unshift(r[0]); // la más reciente primero
     grupos[k].ip = String(r[2]);
     if (r[3]) grupos[k].tipo = String(r[3]);
   });
@@ -106,7 +107,7 @@ function lista(clave, id) {
         .filter(function (c, i, todos) { return c && todos.indexOf(c) === i; });
       if (posibles.length) correo = posibles.join(', ') + ' (probable)';
     }
-    return { correo: correo, tipo: admins.indexOf(String(g.id)) >= 0 ? 'Admin' : 'Guest', equipo: ((g.tipo || 'Equipo') + ' ' + String(g.id).slice(0, 4)).trim(), ip: g.ip, veces: g.veces };
+    return { correo: correo, tipo: admins.indexOf(String(g.id)) >= 0 ? 'Admin' : 'Guest', equipo: ((g.tipo || 'Equipo') + ' ' + String(g.id).slice(0, 4)).trim(), ip: g.ip, veces: g.veces, fechas: g.fechas.slice(0, 200) };
   }).sort(function (a, b) { return b.veces - a.veces; });
   return json({ ok: true,
     respuestas: filas.map(function (r) {

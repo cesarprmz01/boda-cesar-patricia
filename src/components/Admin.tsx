@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { Fragment, useState, type FormEvent } from 'react'
 import { config } from '../config'
 import { dispositivo } from '../visitas'
 
@@ -15,7 +15,8 @@ export default function Admin() {
   const [clave, setClave] = useState('')
   const [lista, setLista] = useState<Respuesta[] | null>(null)
   const [aviso, setAviso] = useState('')
-  const [tabla, setTabla] = useState<{ correo: string; tipo?: string; equipo?: string; ip: string; veces: number }[]>([])
+  const [tabla, setTabla] = useState<{ correo: string; tipo?: string; equipo?: string; ip: string; veces: number; fechas?: string[] }[]>([])
+  const [abierta, setAbierta] = useState<string | null>(null)
   const [visitas, setVisitas] = useState<Visitas | null>(null)
 
   async function ver(e: FormEvent) {
@@ -43,19 +44,43 @@ export default function Admin() {
       {visitas && (
         <section className="mt-8 text-left">
           <h2 className="text-[24px] font-semibold">Visitas</h2>
-          <table className="w-full text-[14px]">
-            <thead><tr className="border-b border-dorado text-left"><th className="py-1">Correo</th><th>Equipo / IP</th><th>Tipo</th><th className="text-right">Veces</th></tr></thead>
+          <table className="w-full text-[13px]">
+            <thead><tr className="border-b border-dorado text-left"><th className="py-1">Correo</th><th>Equipo / IP</th><th>Tipo</th><th>Última</th><th className="text-right">Veces</th></tr></thead>
             <tbody>
-              {tabla.map((f, i) => (
-                <tr key={i} className="border-b border-dorado/40 align-top">
-                  <td className="py-1 pr-2 break-all">{f.correo || 'Sin confirmar'}</td>
-                  <td className="pr-2 break-all">{f.equipo}<span className="block text-bronce">{f.ip}</span></td>
-                  <td className="pr-2">{f.tipo}</td>
-                  <td className="text-right">{f.veces}</td>
-                </tr>
-              ))}
+              {tabla.map((f) => {
+                const llave = `${f.equipo}|${f.ip}`
+                const fechas = f.fechas ?? []
+                const ver = abierta === llave
+                return (
+                  <Fragment key={llave}>
+                    <tr className="border-b border-dorado/40 align-top">
+                      <td className="py-2 pr-2 break-all">{f.correo || 'Sin confirmar'}</td>
+                      <td className="py-2 pr-2 break-all">{f.equipo}<span className="block text-bronce">{f.ip}</span></td>
+                      <td className="py-2 pr-2">{f.tipo}</td>
+                      <td className="py-2 pr-2">
+                        {cuando(fechas[0] ?? null)}
+                        {fechas.length > 1 && (
+                          <button type="button" aria-expanded={ver} aria-label={`Ver las ${fechas.length} visitas`}
+                            onClick={() => setAbierta(ver ? null : llave)}
+                            className="mt-1 block rounded-full border border-dorado px-2 py-0.5 font-semibold">
+                            +{fechas.length - 1} {ver ? '▴' : '▾'}
+                          </button>
+                        )}
+                      </td>
+                      <td className="py-2 text-right">{f.veces}</td>
+                    </tr>
+                    {ver && (
+                      <tr className="border-b border-dorado/40 bg-champan/40">
+                        <td colSpan={5} className="px-3 py-2">
+                          <ol reversed>{fechas.map((d, n) => <li key={n} className="ml-6 list-decimal py-0.5">{cuando(d)}</li>)}</ol>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                )
+              })}
             </tbody>
-            <tfoot><tr className="font-semibold"><td className="py-2" colSpan={3}>Total de visitas</td><td className="text-right">{visitas.total}</td></tr></tfoot>
+            <tfoot><tr className="font-semibold"><td className="py-2" colSpan={4}>Total de visitas</td><td className="text-right">{visitas.total}</td></tr></tfoot>
           </table>
           {visitas.ultima && <p className="text-[14px] text-bronce">Última: {cuando(visitas.ultima)}</p>}
         </section>
