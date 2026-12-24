@@ -49,7 +49,7 @@ export default function App() {
         <Seccion titulo="Itinerario"><Itinerario /></Seccion>
         
         <Seccion titulo="Código de vestimenta">
-          <span className="inline-block text-bronce"><Icono nombre="vestido" size={52} /></span>
+          <span className="inline-flex items-end justify-center gap-6 text-bronce"><Icono nombre="vestido" size={64} /><Icono nombre="traje" size={64} /></span>
           <p className="mt-2 text-[24px]">{vestimenta.titulo}</p>
           {vestimenta.nota && <p>{vestimenta.nota}</p>}
         </Seccion>
