@@ -142,6 +142,9 @@ function json(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
+// Correo que recibe copia de cada confirmación. Se escribe solo en el editor: este repositorio es público.
+const COPIA = '';
+
 /** Correo de confirmación con las personas registradas y los datos de la boda. */
 function avisar(personas) {
   // Solo letras en los nombres: así nadie puede usar el formulario para mandar enlaces ajenos.
@@ -150,7 +153,7 @@ function avisar(personas) {
   });
   const correos = personas.map(function (p) { return String(p.correo || '').trim().toLowerCase().slice(0, 120); })
     .filter(function (c, i, todos) { return /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(c) && todos.indexOf(c) === i; });
-  if (!correos.length || MailApp.getRemainingDailyQuota() < correos.length) return false;
+  if (!correos.length || MailApp.getRemainingDailyQuota() < correos.length + (COPIA ? 1 : 0)) return false;
   const texto = [
     '¡Gracias por confirmar tu asistencia!',
     '',
@@ -175,8 +178,10 @@ function avisar(personas) {
     '',
     '¡Te esperamos!'
   ].join('\n');
-  correos.forEach(function (c) {
-    MailApp.sendEmail(c, 'Tu asistencia a la boda de Patricia y César', texto, { name: 'Patricia y César', htmlBody: plantilla(nombres) });
+  correos.forEach(function (c, i) {
+    const opciones = { name: 'Patricia y César', htmlBody: plantilla(nombres) };
+    if (i === 0 && COPIA) opciones.bcc = COPIA; // una sola copia por confirmación
+    MailApp.sendEmail(c, 'Tu asistencia a la boda de Patricia y César', texto, opciones);
   });
   return true;
 }
