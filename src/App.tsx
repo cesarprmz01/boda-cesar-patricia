@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { config } from './config'
 import Sobre from './components/Sobre'
+import Petalos from './components/Petalos'
 import Confirmacion from './components/Confirmacion'
 import { crearMusica } from './components/Musica'
 import { Anillos, Defs, Follaje, Icono, Lacre } from './components/Ornamentos'
@@ -24,6 +25,7 @@ export default function App() {
   return (
     <>
       <Defs />
+      <Petalos />
       <AnimatePresence>{!abierta && <Sobre onAbierto={() => setAbierta(true)} />}</AnimatePresence>
 
       <main className="papel mx-auto max-w-[430px] overflow-hidden" inert={!abierta}>

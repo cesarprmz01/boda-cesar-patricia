@@ -44,3 +44,11 @@ body {
   width: 100%; min-height: 48px; padding: 8px 2px; font-size: 19px;
   background: transparent; border: 0; border-bottom: 1px solid var(--color-dorado);
 }
+
+/* Pétalos de rosa: no bloquean toques y se apagan con "reducir movimiento" */
+.petalos { position: fixed; inset: 0; margin: 0 auto; max-width: 430px; overflow: hidden; pointer-events: none; z-index: 40; }
+.petalos span { position: absolute; top: -30px; animation: caer linear infinite; }
+.petalos i { display: block; width: 100%; height: 100%; opacity: .9; border-radius: 75% 15% 70% 40%; box-shadow: 0 1px 3px rgb(122 96 48 / .25); animation: girar ease-in-out infinite alternate; }
+@keyframes caer { to { transform: translateY(calc(100vh + 60px)); } }
+@keyframes girar { from { transform: translateX(-14px) rotate(-30deg); } to { transform: translateX(14px) rotate(60deg) rotateY(55deg); } }
+@media (prefers-reduced-motion: reduce) { .petalos { display: none; } }
