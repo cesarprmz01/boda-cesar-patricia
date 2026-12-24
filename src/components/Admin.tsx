@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { config } from '../config'
-import { marcarNovios } from '../visitas'
 
 const { servicio } = config.confirmacion
 type Respuesta = { fecha: string; nombre: string; correo: string; asiste: boolean }
@@ -25,7 +24,7 @@ export default function Admin() {
     try {
       const r = await (await fetch(servicio, { method: 'POST', body: JSON.stringify({ accion: 'lista', clave }) })).json()
       if (!r.ok) return setAviso(r.error)
-      setLista(r.respuestas); setTabla(r.tabla ?? []); setVisitas(r.visitas ?? null); marcarNovios(); setAviso('')
+      setLista(r.respuestas); setTabla(r.tabla ?? []); setVisitas(r.visitas ?? null); setAviso('')
     } catch { setAviso('No se pudo cargar. Revisa tu conexión.') }
   }
 
