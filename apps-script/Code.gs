@@ -4,6 +4,7 @@
  * Hojas:
  *   Familias:  token | familia | cupos
  *   Respuestas: fecha | clave | familia | nombre | correo | asiste
+ *   Visitas:    fecha | dispositivo (código al azar, anónimo)
  */
 /** Ejecutar una vez desde el editor: crea las hojas y sus encabezados. */
 function preparar() {
@@ -25,6 +26,7 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.accion === 'lista') return lista(d.clave);
+    if (d.accion === 'visita') return visita(d.id);
     const f = d.f ? buscar(d.f) : null;
     if (d.f && !f) return json({ ok: false, error: 'Este enlace no es válido.' });
     const max = f ? f.cupos : 6;
@@ -69,9 +71,28 @@ function lista(clave) {
     return json({ ok: false, error: 'Clave incorrecta.' });
   }
   const filas = SpreadsheetApp.getActive().getSheetByName('Respuestas').getDataRange().getValues().slice(1);
-  return json({ ok: true, respuestas: filas.map(function (r) {
-    return { nombre: String(r[3]), correo: String(r[4]), asiste: r[5] === 'Sí' };
-  }) });
+  const visitas = hojaVisitas().getDataRange().getValues().slice(1);
+  const ids = {};
+  visitas.forEach(function (r) { ids[r[1]] = true; });
+  return json({ ok: true,
+    respuestas: filas.map(function (r) {
+      return { fecha: r[0], nombre: String(r[3]), correo: String(r[4]), asiste: r[5] === 'Sí' };
+    }),
+    visitas: { total: visitas.length, dispositivos: Object.keys(ids).length, ultima: visitas.length ? visitas[visitas.length - 1][0] : null }
+  });
+}
+
+/** Cuenta una apertura de la invitación, sin datos de la persona. */
+function visita(id) {
+  hojaVisitas().appendRow([new Date(), "'" + String(id || '').replace(/[^a-z0-9-]/gi, '').slice(0, 40)]);
+  return json({ ok: true });
+}
+
+function hojaVisitas() {
+  const libro = SpreadsheetApp.getActive();
+  var hoja = libro.getSheetByName('Visitas');
+  if (!hoja) { hoja = libro.insertSheet('Visitas'); hoja.appendRow(['fecha', 'dispositivo']); }
+  return hoja;
 }
 
 function buscar(token) {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { config } from './config'
+import { contarVisita } from './visitas'
 import Sobre from './components/Sobre'
 import Petalos from './components/Petalos'
 import Confirmacion from './components/Confirmacion'
@@ -28,7 +29,7 @@ export default function App() {
     <>
       <Defs />
       {abierta && <Petalos />}
-      <AnimatePresence>{!abierta && <Sobre onAbrir={tocar} onAbierto={() => setAbierta(true)} />}</AnimatePresence>
+      <AnimatePresence>{!abierta && <Sobre onAbrir={() => { tocar(); contarVisita() }} onAbierto={() => setAbierta(true)} />}</AnimatePresence>
 
       <main className="papel mx-auto max-w-[430px] overflow-hidden" inert={!abierta}>
         <header className="flex min-h-[88svh] flex-col justify-center px-3 py-10 text-center">
