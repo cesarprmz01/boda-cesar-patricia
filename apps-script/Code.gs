@@ -163,8 +163,7 @@ function plantilla(nombres) {
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#E5D5BB"><tr><td align="center" style="padding:24px 10px">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F8F4EB" style="max-width:520px;border:1px solid #B49A65">' +
     '<tr><td align="center" style="padding:30px 22px;text-align:center;line-height:1.45;' + serif + '">' +
-    '<img src="' + web + 'correo.jpg" width="440" alt="Patricia y César" style="display:block;width:100%;max-width:440px;height:auto;margin:0 auto">' +
-    '<h1 style="' + script + 'font-size:46px;line-height:1.1;margin:22px 0 4px">Patricia &amp; César</h1>' +
+    '<h1 style="' + script + 'font-size:46px;line-height:1.1;margin:8px 0 4px">Patricia &amp; César</h1>' +
     '<div style="font-size:20px">Sábado 30 de enero de 2027</div>' + regla +
     '<div style="font-size:22px">¡Gracias por confirmar tu asistencia!</div>' +
     '<div style="margin-top:18px;font-size:17px;color:#8a7140">Lugares reservados para</div>' +
