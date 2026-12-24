@@ -1,0 +1,46 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-marfil: #f8f4eb;
+  --color-dorado: #b49a65;
+  --color-bronce: #7a6030;
+  --color-champan: #e5d5bb;
+  --color-tinta: #29241f;
+  --color-olivo: #6b7040;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-script: 'Great Vibes', cursive;
+  --font-sans: 'Montserrat', system-ui, sans-serif;
+}
+
+body {
+  background: #e9dfcc;
+  color: var(--color-tinta);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+/* Grano de papel artesanal */
+.papel {
+  background-color: var(--color-marfil);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.caligrafia { font-family: var(--font-script); color: var(--color-bronce); font-weight: 400; }
+.versalitas { font-family: var(--font-sans); font-size: 11px; letter-spacing: .24em; text-transform: uppercase; }
+
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 26px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--color-dorado);
+  background: linear-gradient(180deg, #87692f, #70551f); color: #fffaf0;
+  font: 500 12px var(--font-sans); letter-spacing: .1em;
+}
+.boton-claro { background: linear-gradient(180deg, #fffaf0, #eee0c4); color: var(--color-tinta); }
+.boton:disabled { opacity: .6; cursor: wait; }
+:focus-visible { outline: 2px solid var(--color-olivo); outline-offset: 3px; }
+
+.campo {
+  width: 100%; min-height: 48px; padding: 8px 2px; font-size: 19px;
+  background: transparent; border: 0; border-bottom: 1px solid var(--color-dorado);
+}
