@@ -16,15 +16,18 @@ export function dispositivo() {
   } catch { return '' }
 }
 
+export async function miIp(): Promise<string> {
+  try {
+    return (await (await fetch('https://api.ipify.org?format=json', { signal: AbortSignal.timeout(3000) })).json()).ip
+  } catch { return '' }
+}
+
 /** Cuenta una apertura con el código del celular y su IP (se avisa al pie de la invitación). */
 export async function contarVisita() {
   const { servicio } = config.confirmacion
   try { if (localStorage.getItem(NOVIOS)) return } catch { /* se cuenta */ }
   if (!servicio) return
   const id = dispositivo()
-  let ip = ''
-  try {
-    ip = (await (await fetch('https://api.ipify.org?format=json', { signal: AbortSignal.timeout(3000) })).json()).ip
-  } catch { /* sin IP */ }
+  const ip = await miIp()
   fetch(servicio, { method: 'POST', keepalive: true, body: JSON.stringify({ accion: 'visita', id, ip }) }).catch(() => {})
 }
