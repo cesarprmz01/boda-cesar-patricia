@@ -34,6 +34,6 @@ export const config = {
   confirmacion: {
     limite: '', // '' para no mostrar fecha límite
     // URL /exec de Apps Script (ver README). Sin ella no se guardan respuestas.
-    servicio: '',
+    servicio: 'https://script.google.com/macros/s/AKfycbwN7UeqoE6I7ieTTLJ6h22Vtp3D8mmrW5-MLSwgsTsnFHk_TnbSCptUle7DqXa4SCftSQ/exec',
   },
 }
