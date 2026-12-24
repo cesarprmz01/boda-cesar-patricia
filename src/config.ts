@@ -14,7 +14,7 @@ export const config = {
   // hora en formato 24 h ('16:00'). Vacío = "Horario por confirmar".
   ceremonia: {
     nombre: 'Templo del Señor de la Misericordia', ciudad: 'La Loma de Valladolid, Aguascalientes',
-    hora: '16:00', maps: 'https://www.google.com/maps/search/?api=1&query=22.0120197,-102.3090598', foto: '',
+    hora: '16:00', maps: 'https://www.google.com/maps/search/?api=1&query=22.012028,-102.309056', foto: '',
   },
   recepcion: {
     nombre: 'Tendenza Terraza/Jardín', ciudad: 'San Miguel de Díaz 140, Jesús María, Ags.',
