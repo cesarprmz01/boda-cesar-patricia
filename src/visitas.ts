@@ -6,14 +6,25 @@ const ID = 'boda-dispositivo'
 /** Los celulares con los que los novios entran al panel no se cuentan. */
 export function marcarNovios() { try { localStorage.setItem(NOVIOS, 'si') } catch { /* sin almacenamiento */ } }
 
-/** Cuenta una apertura. Solo manda un código al azar para distinguir dispositivos. */
-export function contarVisita() {
-  const { servicio } = config.confirmacion
-  let id = ''
+/** Código al azar de este celular. Vacío en los celulares de los novios. */
+export function dispositivo() {
   try {
-    if (localStorage.getItem(NOVIOS)) return
-    id = localStorage.getItem(ID) ?? Math.random().toString(36).slice(2, 14)
+    if (localStorage.getItem(NOVIOS)) return ''
+    const id = localStorage.getItem(ID) ?? Math.random().toString(36).slice(2, 14)
     localStorage.setItem(ID, id)
-  } catch { /* se cuenta sin código */ }
-  if (servicio) fetch(servicio, { method: 'POST', keepalive: true, body: JSON.stringify({ accion: 'visita', id }) }).catch(() => {})
+    return id
+  } catch { return '' }
+}
+
+/** Cuenta una apertura con el código del celular y su IP (se avisa al pie de la invitación). */
+export async function contarVisita() {
+  const { servicio } = config.confirmacion
+  try { if (localStorage.getItem(NOVIOS)) return } catch { /* se cuenta */ }
+  if (!servicio) return
+  const id = dispositivo()
+  let ip = ''
+  try {
+    ip = (await (await fetch('https://api.ipify.org?format=json', { signal: AbortSignal.timeout(3000) })).json()).ip
+  } catch { /* sin IP */ }
+  fetch(servicio, { method: 'POST', keepalive: true, body: JSON.stringify({ accion: 'visita', id, ip }) }).catch(() => {})
 }

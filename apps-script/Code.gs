@@ -26,7 +26,7 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.accion === 'lista') return lista(d.clave);
-    if (d.accion === 'visita') return visita(d.id);
+    if (d.accion === 'visita') return visita(d.id, d.ip);
     const f = d.f ? buscar(d.f) : null;
     if (d.f && !f) return json({ ok: false, error: 'Este enlace no es válido.' });
     const max = f ? f.cupos : 6;
@@ -52,7 +52,7 @@ function doPost(e) {
     for (var i = filas.length - 1; i > 0; i--) if (coincide(filas[i])) hoja.deleteRow(i + 1);
     personas.forEach(function (p) {
       // El apóstrofo evita que un texto se interprete como fórmula.
-      hoja.appendRow([new Date(), "'" + clave, f ? f.nombre : '', "'" + limpio(p.nombre, 80), "'" + limpio(p.correo, 120), d.asiste === true ? 'Sí' : 'No']);
+      hoja.appendRow([new Date(), "'" + clave, f ? f.nombre : '', "'" + limpio(p.nombre, 80), "'" + limpio(p.correo, 120), d.asiste === true ? 'Sí' : 'No', "'" + codigo(d.id)]);
     });
     var enviado = false;
     // Si el correo falla, la confirmación ya quedó guardada.
@@ -77,24 +77,40 @@ function lista(clave) {
   const visitas = hojaVisitas().getDataRange().getValues().slice(1);
   const ids = {};
   visitas.forEach(function (r) { ids[r[1]] = true; });
+  // Cruce: el código del celular con el correo con el que se confirmó desde él.
+  const correos = {};
+  filas.forEach(function (r) { if (r[6] && !correos[r[6]]) correos[r[6]] = String(r[4]); });
+  const grupos = {};
+  visitas.forEach(function (r) {
+    if (!r[2]) return; // visitas anteriores al aviso: solo cuentan en el total
+    const k = r[1] || r[2];
+    if (!grupos[k]) grupos[k] = { correo: correos[r[1]] || '', veces: 0 };
+    grupos[k].veces++;
+    grupos[k].ip = String(r[2]);
+  });
   return json({ ok: true,
     respuestas: filas.map(function (r) {
       return { fecha: r[0], nombre: String(r[3]), correo: String(r[4]), asiste: r[5] === 'Sí' };
     }),
+    tabla: Object.keys(grupos).map(function (k) { return grupos[k]; }).sort(function (a, b) { return b.veces - a.veces; }),
     visitas: { total: visitas.length, dispositivos: Object.keys(ids).length, ultima: visitas.length ? visitas[visitas.length - 1][0] : null }
   });
 }
 
 /** Cuenta una apertura de la invitación, sin datos de la persona. */
-function visita(id) {
-  hojaVisitas().appendRow([new Date(), "'" + String(id || '').replace(/[^a-z0-9-]/gi, '').slice(0, 40)]);
+function visita(id, ip) {
+  hojaVisitas().appendRow([new Date(), "'" + codigo(id), "'" + (String(ip || '').replace(/[^0-9a-f.:]/gi, '').slice(0, 45) || '-')]);
   return json({ ok: true });
+}
+
+function codigo(id) {
+  return String(id || '').replace(/[^a-z0-9-]/gi, '').slice(0, 40);
 }
 
 function hojaVisitas() {
   const libro = SpreadsheetApp.getActive();
   var hoja = libro.getSheetByName('Visitas');
-  if (!hoja) { hoja = libro.insertSheet('Visitas'); hoja.appendRow(['fecha', 'dispositivo']); }
+  if (!hoja) { hoja = libro.insertSheet('Visitas'); hoja.appendRow(['fecha', 'dispositivo', 'ip']); }
   return hoja;
 }
 

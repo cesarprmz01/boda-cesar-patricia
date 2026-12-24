@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { config } from '../config'
+import { dispositivo } from '../visitas'
 
 const { servicio, limite } = config.confirmacion
 type Familia = { nombre: string; cupos: number }
@@ -34,7 +35,7 @@ export default function Confirmacion() {
     setEstado('enviando'); setError('')
     try {
       // Sin cabeceras propias: así Apps Script no requiere preflight CORS.
-      const r = await (await fetch(servicio, { method: 'POST', body: JSON.stringify({ f: token, asiste, personas }) })).json()
+      const r = await (await fetch(servicio, { method: 'POST', body: JSON.stringify({ f: token, asiste, personas, id: dispositivo() }) })).json()
       if (r.yaRegistrado) { recordar(); setEstado('previo'); return }
       if (!r.ok) throw new Error(r.error)
       if (asiste) recordar()

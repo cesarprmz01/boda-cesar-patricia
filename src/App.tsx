@@ -76,6 +76,7 @@ export default function App() {
           <p className="mx-auto max-w-[250px]">por acompañarnos en el comienzo de nuestra historia.</p>
           <Anillos />
           <p className="versalitas">{fecha.corta}</p>
+          <p className="mt-6 text-[9px] opacity-60">Registramos visitas e IP para organizar la boda.</p>
         </footer>
       </main>
 

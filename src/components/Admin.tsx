@@ -15,6 +15,7 @@ export default function Admin() {
   const [clave, setClave] = useState('')
   const [lista, setLista] = useState<Respuesta[] | null>(null)
   const [aviso, setAviso] = useState('')
+  const [tabla, setTabla] = useState<{ correo: string; ip: string; veces: number }[]>([])
   const [visitas, setVisitas] = useState<Visitas | null>(null)
 
   async function ver(e: FormEvent) {
@@ -24,7 +25,7 @@ export default function Admin() {
     try {
       const r = await (await fetch(servicio, { method: 'POST', body: JSON.stringify({ accion: 'lista', clave }) })).json()
       if (!r.ok) return setAviso(r.error)
-      setLista(r.respuestas); setVisitas(r.visitas ?? null); marcarNovios(); setAviso('')
+      setLista(r.respuestas); setTabla(r.tabla ?? []); setVisitas(r.visitas ?? null); marcarNovios(); setAviso('')
     } catch { setAviso('No se pudo cargar. Revisa tu conexión.') }
   }
 
@@ -41,9 +42,21 @@ export default function Admin() {
       {aviso && <p role="status" className="mt-4">{aviso}</p>}
       {visitas && (
         <section className="mt-8 text-left">
-          <h2 className="text-[24px] font-semibold">Veces abierta: {visitas.total}</h2>
-          <p>En {visitas.dispositivos} dispositivos distintos</p>
-          {visitas.ultima && <p className="text-[15px] text-bronce">Última: {cuando(visitas.ultima)}</p>}
+          <h2 className="text-[24px] font-semibold">Visitas</h2>
+          <table className="w-full text-[14px]">
+            <thead><tr className="border-b border-dorado text-left"><th className="py-1">Correo</th><th>IP</th><th className="text-right">Veces</th></tr></thead>
+            <tbody>
+              {tabla.map((f, i) => (
+                <tr key={i} className="border-b border-dorado/40 align-top">
+                  <td className="py-1 pr-2 break-all">{f.correo || 'Sin confirmar'}</td>
+                  <td className="pr-2 break-all">{f.ip}</td>
+                  <td className="text-right">{f.veces}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot><tr className="font-semibold"><td className="py-2" colSpan={2}>Total de visitas</td><td className="text-right">{visitas.total}</td></tr></tfoot>
+          </table>
+          {visitas.ultima && <p className="text-[14px] text-bronce">Última: {cuando(visitas.ultima)}</p>}
         </section>
       )}
       {lista && ([['Asistirán', si], ['No podrán asistir', no]] as const).map(([titulo, grupo]) => (
