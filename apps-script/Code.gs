@@ -26,7 +26,7 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.accion === 'lista') return lista(d.clave);
-    if (d.accion === 'visita') return visita(d.id, d.ip);
+    if (d.accion === 'visita') return visita(d.id, d.ip, d.equipo);
     const f = d.f ? buscar(d.f) : null;
     if (d.f && !f) return json({ ok: false, error: 'Este enlace no es válido.' });
     const max = f ? f.cupos : 6;
@@ -88,6 +88,7 @@ function lista(clave) {
     grupos[k].ips[r[2]] = true;
     grupos[k].veces++;
     grupos[k].ip = String(r[2]);
+    if (r[3]) grupos[k].tipo = String(r[3]);
   });
   // Primero por celular (seguro). Si no, por IP (probable: una red Wi-Fi la comparten varios).
   const tabla = Object.keys(grupos).map(function (k) {
@@ -98,7 +99,7 @@ function lista(clave) {
         .filter(function (c, i, todos) { return c && todos.indexOf(c) === i; });
       if (posibles.length) correo = posibles.join(', ') + ' (probable)';
     }
-    return { correo: correo, ip: g.ip, veces: g.veces };
+    return { correo: correo, equipo: ((g.tipo || 'Equipo') + ' ' + String(g.id).slice(0, 4)).trim(), ip: g.ip, veces: g.veces };
   }).sort(function (a, b) { return b.veces - a.veces; });
   return json({ ok: true,
     respuestas: filas.map(function (r) {
@@ -110,8 +111,8 @@ function lista(clave) {
 }
 
 /** Cuenta una apertura de la invitación, sin datos de la persona. */
-function visita(id, ip) {
-  hojaVisitas().appendRow([new Date(), "'" + codigo(id), "'" + (soloIp(ip) || '-')]);
+function visita(id, ip, equipo) {
+  hojaVisitas().appendRow([new Date(), "'" + codigo(id), "'" + (soloIp(ip) || '-'), "'" + String(equipo || '').replace(/[^A-Za-z]/g, '').slice(0, 10)]);
   return json({ ok: true });
 }
 
@@ -126,7 +127,7 @@ function codigo(id) {
 function hojaVisitas() {
   const libro = SpreadsheetApp.getActive();
   var hoja = libro.getSheetByName('Visitas');
-  if (!hoja) { hoja = libro.insertSheet('Visitas'); hoja.appendRow(['fecha', 'dispositivo', 'ip']); }
+  if (!hoja) { hoja = libro.insertSheet('Visitas'); hoja.appendRow(['fecha', 'dispositivo', 'ip', 'equipo']); }
   return hoja;
 }
 

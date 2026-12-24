@@ -22,6 +22,11 @@ export async function miIp(): Promise<string> {
   } catch { return '' }
 }
 
+function tipo() {
+  const u = navigator.userAgent
+  return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Otro'
+}
+
 /** Cuenta una apertura con el código del celular y su IP (se avisa al pie de la invitación). */
 export async function contarVisita() {
   const { servicio } = config.confirmacion
@@ -29,5 +34,5 @@ export async function contarVisita() {
   if (!servicio) return
   const id = dispositivo()
   const ip = await miIp()
-  fetch(servicio, { method: 'POST', keepalive: true, body: JSON.stringify({ accion: 'visita', id, ip }) }).catch(() => {})
+  fetch(servicio, { method: 'POST', keepalive: true, body: JSON.stringify({ accion: 'visita', id, ip, equipo: tipo() }) }).catch(() => {})
 }

@@ -15,7 +15,7 @@ export default function Admin() {
   const [clave, setClave] = useState('')
   const [lista, setLista] = useState<Respuesta[] | null>(null)
   const [aviso, setAviso] = useState('')
-  const [tabla, setTabla] = useState<{ correo: string; ip: string; veces: number }[]>([])
+  const [tabla, setTabla] = useState<{ correo: string; equipo?: string; ip: string; veces: number }[]>([])
   const [visitas, setVisitas] = useState<Visitas | null>(null)
 
   async function ver(e: FormEvent) {
@@ -44,12 +44,12 @@ export default function Admin() {
         <section className="mt-8 text-left">
           <h2 className="text-[24px] font-semibold">Visitas</h2>
           <table className="w-full text-[14px]">
-            <thead><tr className="border-b border-dorado text-left"><th className="py-1">Correo</th><th>IP</th><th className="text-right">Veces</th></tr></thead>
+            <thead><tr className="border-b border-dorado text-left"><th className="py-1">Correo</th><th>Equipo / IP</th><th className="text-right">Veces</th></tr></thead>
             <tbody>
               {tabla.map((f, i) => (
                 <tr key={i} className="border-b border-dorado/40 align-top">
                   <td className="py-1 pr-2 break-all">{f.correo || 'Sin confirmar'}</td>
-                  <td className="pr-2 break-all">{f.ip}</td>
+                  <td className="pr-2 break-all">{f.equipo}<span className="block text-bronce">{f.ip}</span></td>
                   <td className="text-right">{f.veces}</td>
                 </tr>
               ))}
