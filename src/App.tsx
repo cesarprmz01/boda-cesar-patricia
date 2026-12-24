@@ -16,17 +16,19 @@ export default function App() {
 
   useEffect(() => { document.body.style.overflow = abierta ? '' : 'hidden' }, [abierta])
 
+  // Se llama desde el toque del invitado: así el navegador permite el sonido.
+  const tocar = () => { musica.current.tocar().then(() => setSuena(true), () => setSuena(false)) }
   const alternar = () => {
-    if (suena) musica.current.pausar()
-    else musica.current.tocar()
-    setSuena(!suena)
+    if (!suena) return tocar()
+    musica.current.pausar()
+    setSuena(false)
   }
 
   return (
     <>
       <Defs />
       {abierta && <Petalos />}
-      <AnimatePresence>{!abierta && <Sobre onAbierto={() => setAbierta(true)} />}</AnimatePresence>
+      <AnimatePresence>{!abierta && <Sobre onAbrir={tocar} onAbierto={() => setAbierta(true)} />}</AnimatePresence>
 
       <main className="papel mx-auto max-w-[430px] overflow-hidden" inert={!abierta}>
         <header className="flex min-h-[88svh] flex-col justify-center px-3 py-10 text-center">

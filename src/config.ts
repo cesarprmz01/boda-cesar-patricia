@@ -1,3 +1,4 @@
+import musica from './assets/musica.mp3'
 import portada from './assets/portada.jpg'
 
 /** Todo lo editable de la invitación está en este archivo. */
@@ -30,7 +31,7 @@ export const config = {
   portada,
   vestimenta: { titulo: 'Libre', nota: '' },
   regalos: { texto: '', enlace: '' }, // sección oculta si texto está vacío
-  musica: '', // p. ej. 'musica.mp3'; vacío = melodía suave generada
+  musica, // para cambiarla, reemplaza src/assets/musica.mp3
   confirmacion: {
     limite: '', // '' para no mostrar fecha límite
     // URL /exec de Apps Script (ver README). Sin ella no se guardan respuestas.

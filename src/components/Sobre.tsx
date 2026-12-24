@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { config } from '../config'
 import { Anillos, Follaje, Lacre } from './Ornamentos'
 
-export default function Sobre({ onAbierto }: { onAbierto: () => void }) {
+export default function Sobre({ onAbrir, onAbierto }: { onAbrir: () => void; onAbierto: () => void }) {
   const [abriendo, setAbriendo] = useState(false)
   const quieto = useReducedMotion()
   const { el, ella } = config.novios
@@ -42,7 +42,7 @@ export default function Sobre({ onAbierto }: { onAbierto: () => void }) {
           </h1>
           <Anillos />
           <p className="versalitas max-w-[260px] !leading-6">Y queremos compartir contigo este momento tan especial</p>
-          <button className="boton boton-claro mt-[2.5svh] uppercase" disabled={abriendo} onClick={() => setAbriendo(true)}>
+          <button className="boton boton-claro mt-[2.5svh] uppercase" disabled={abriendo} onClick={() => { onAbrir(); setAbriendo(true) }}>
             Abrir invitación
           </button>
         </motion.div>
