@@ -4,10 +4,14 @@ import { config } from '../config'
 const { servicio, limite } = config.confirmacion
 type Familia = { nombre: string; cupos: number }
 
+const MARCA = 'boda-confirmada' + location.search
+function yaConfirmo() { try { return localStorage.getItem(MARCA) === 'si' } catch { return false } }
+function recordar() { try { localStorage.setItem(MARCA, 'si') } catch { /* sin almacenamiento */ } }
+
 export default function Confirmacion() {
   const token = new URLSearchParams(location.search).get('f') ?? ''
   const [familia, setFamilia] = useState<Familia | null>(null)
-  const [estado, setEstado] = useState<'cargando' | 'listo' | 'enviando' | 'enviado' | 'invalido' | 'red'>(servicio && token ? 'cargando' : 'listo')
+  const [estado, setEstado] = useState<'cargando' | 'listo' | 'enviando' | 'enviado' | 'previo' | 'invalido' | 'red'>(yaConfirmo() ? 'previo' : servicio && token ? 'cargando' : 'listo')
   const [asiste, setAsiste] = useState(true)
   const [error, setError] = useState('')
   const [personas, setPersonas] = useState([{ nombre: '', correo: '' }])
@@ -16,7 +20,7 @@ export default function Confirmacion() {
     setPersonas((p) => p.map((x, j) => (j === i ? { ...x, [campo]: v } : x)))
 
   useEffect(() => {
-    if (!servicio || !token) return
+    if (!servicio || !token || yaConfirmo()) return
     fetch(`${servicio}?f=${encodeURIComponent(token)}`)
       .then((r) => r.json())
       .then((d) => { if (d.ok) { setFamilia(d); setEstado('listo') } else setEstado('invalido') })
@@ -30,7 +34,9 @@ export default function Confirmacion() {
     try {
       // Sin cabeceras propias: así Apps Script no requiere preflight CORS.
       const r = await (await fetch(servicio, { method: 'POST', body: JSON.stringify({ f: token, asiste, personas }) })).json()
+      if (r.yaRegistrado) { recordar(); setEstado('previo'); return }
       if (!r.ok) throw new Error(r.error)
+      if (asiste) recordar()
       setEstado('enviado')
     } catch (err) {
       setError(err instanceof Error && !(err instanceof TypeError) ? err.message : 'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.')
@@ -40,6 +46,13 @@ export default function Confirmacion() {
 
   const intro = limite && <p className="mb-6">Te agradeceremos confirmar tu asistencia a más tardar el {limite}.</p>
 
+  if (estado === 'previo') return (
+    <>
+      <p role="status" className="text-[22px]">Tu lugar ya había sido reservado con anterioridad. ¡Te esperamos!</p>
+      {!token && <button type="button" className="mt-4 min-h-11 cursor-pointer text-[16px] underline"
+        onClick={() => { setPersonas([{ nombre: '', correo: '' }]); setEstado('listo') }}>Confirmar a otra persona</button>}
+    </>
+  )
   if (estado === 'cargando') return <p role="status">Buscando tu invitación…</p>
   if (estado === 'invalido') return <p role="alert">Este enlace no es válido. Pide a los novios que te lo envíen de nuevo.</p>
   if (estado === 'red') return <p role="alert">No pudimos cargar tu invitación. Revisa tu conexión y vuelve a abrir el enlace.</p>

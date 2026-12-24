@@ -14,6 +14,7 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     const d = JSON.parse(e.postData.contents);
+    if (d.accion === 'lista') return lista(d.clave);
     const f = d.f ? buscar(d.f) : null;
     if (d.f && !f) return json({ ok: false, error: 'Este enlace no es válido.' });
     const max = f ? f.cupos : 6;
@@ -26,9 +27,17 @@ function doPost(e) {
     }
     const clave = f ? f.token : correo;
     const hoja = SpreadsheetApp.getActive().getSheetByName('Respuestas');
-    // Una nueva respuesta reemplaza la anterior del mismo enlace o correo.
+    // Si alguna persona (por nombre o correo) o este enlace ya confirmó, se avisa y no se duplica.
+    const norma = function (v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); };
+    const correos = personas.map(function (p) { return norma(p.correo); }).filter(String);
+    const nombres = personas.map(function (p) { return norma(limpio(p.nombre, 80)); });
     const filas = hoja.getDataRange().getValues();
-    for (var i = filas.length - 1; i > 0; i--) if (String(filas[i][1]) === clave) hoja.deleteRow(i + 1);
+    const coincide = function (r) {
+      return (f && String(r[1]) === clave) || correos.indexOf(norma(r[4])) >= 0 || nombres.indexOf(norma(r[3])) >= 0;
+    };
+    if (filas.slice(1).some(function (r) { return r[5] === 'Sí' && coincide(r); })) return json({ ok: false, yaRegistrado: true });
+    // Quien antes respondió que no, puede cambiar su respuesta.
+    for (var i = filas.length - 1; i > 0; i--) if (coincide(filas[i])) hoja.deleteRow(i + 1);
     personas.forEach(function (p) {
       // El apóstrofo evita que un texto se interprete como fórmula.
       hoja.appendRow([new Date(), "'" + clave, f ? f.nombre : '', "'" + limpio(p.nombre, 80), "'" + limpio(p.correo, 120), d.asiste === true ? 'Sí' : 'No']);
@@ -37,6 +46,22 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** Lista para los novios. La clave vive en Propiedades del script (CLAVE), nunca en la web. */
+function lista(clave) {
+  const real = PropertiesService.getScriptProperties().getProperty('CLAVE') || '';
+  const cache = CacheService.getScriptCache();
+  const fallos = Number(cache.get('fallos') || 0);
+  if (fallos >= 10) return json({ ok: false, error: 'Demasiados intentos. Espera 10 minutos.' });
+  if (real.length < 12 || clave !== real) {
+    cache.put('fallos', String(fallos + 1), 600);
+    return json({ ok: false, error: 'Clave incorrecta.' });
+  }
+  const filas = SpreadsheetApp.getActive().getSheetByName('Respuestas').getDataRange().getValues().slice(1);
+  return json({ ok: true, respuestas: filas.map(function (r) {
+    return { nombre: String(r[3]), correo: String(r[4]), asiste: r[5] === 'Sí' };
+  }) });
 }
 
 function buscar(token) {

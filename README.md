@@ -21,6 +21,9 @@ En una cuenta gratuita el repositorio debe ser público: fotos y datos serán vi
 3. Implementar → Nueva implementación → Aplicación web. Ejecutar como: tú. Acceso: cualquier persona.
 4. Copia la URL que termina en `/exec` en `confirmacion.servicio` (`src/config.ts`).
 
+5. Panel de los novios: en Apps Script → Configuración del proyecto → Propiedades del script,
+   crea `CLAVE` (12 caracteres o más, elegida por ti). Abre la web con `?admin`.
+
 Sin enlace personal cualquiera puede confirmar hasta 6 personas. Con
 `?f=TOKEN` (aleatorio, registrado en `Familias`) el límite son los cupos de esa familia.
 No subas la lista de invitados ni las respuestas al repositorio.
