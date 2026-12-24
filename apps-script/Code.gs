@@ -1,9 +1,19 @@
+/** @OnlyCurrentDoc */
 /**
  * Confirmaciones con control de cupos. Gratis, dentro de Google Sheets.
  * Hojas:
  *   Familias:  token | familia | cupos
  *   Respuestas: fecha | clave | familia | nombre | correo | asiste
  */
+/** Ejecutar una vez desde el editor: crea las hojas y sus encabezados. */
+function preparar() {
+  const libro = SpreadsheetApp.getActive();
+  [['Respuestas', ['fecha', 'clave', 'familia', 'nombre', 'correo', 'asiste']], ['Familias', ['token', 'familia', 'cupos']]]
+    .forEach(function (h) {
+      if (!libro.getSheetByName(h[0])) libro.insertSheet(h[0]).appendRow(h[1]);
+    });
+}
+
 function doGet(e) {
   const f = buscar(e.parameter.f);
   return json(f ? { ok: true, nombre: f.nombre, cupos: f.cupos } : { ok: false });
