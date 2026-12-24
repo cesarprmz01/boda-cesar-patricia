@@ -25,7 +25,7 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     const d = JSON.parse(e.postData.contents);
-    if (d.accion === 'lista') return lista(d.clave);
+    if (d.accion === 'lista') return lista(d.clave, d.id);
     if (d.accion === 'visita') return visita(d.id, d.ip, d.equipo);
     const f = d.f ? buscar(d.f) : null;
     if (d.f && !f) return json({ ok: false, error: 'Este enlace no es válido.' });
@@ -64,7 +64,7 @@ function doPost(e) {
 }
 
 /** Lista para los novios. La clave vive en Propiedades del script (CLAVE), nunca en la web. */
-function lista(clave) {
+function lista(clave, id) {
   const real = PropertiesService.getScriptProperties().getProperty('CLAVE') || '';
   const cache = CacheService.getScriptCache();
   const fallos = Number(cache.get('fallos') || 0);
@@ -74,6 +74,13 @@ function lista(clave) {
     return json({ ok: false, error: 'Clave incorrecta.' });
   }
   const filas = SpreadsheetApp.getActive().getSheetByName('Respuestas').getDataRange().getValues().slice(1);
+  // Quien entra con la clave queda marcado como admin (también sus visitas anteriores).
+  const props = PropertiesService.getScriptProperties();
+  const admins = JSON.parse(props.getProperty('ADMINS') || '[]');
+  if (codigo(id) && admins.indexOf(codigo(id)) < 0) {
+    admins.push(codigo(id));
+    props.setProperty('ADMINS', JSON.stringify(admins));
+  }
   const visitas = hojaVisitas().getDataRange().getValues().slice(1);
   const ids = {};
   visitas.forEach(function (r) { ids[r[1]] = true; });
@@ -99,7 +106,7 @@ function lista(clave) {
         .filter(function (c, i, todos) { return c && todos.indexOf(c) === i; });
       if (posibles.length) correo = posibles.join(', ') + ' (probable)';
     }
-    return { correo: correo, equipo: ((g.tipo || 'Equipo') + ' ' + String(g.id).slice(0, 4)).trim(), ip: g.ip, veces: g.veces };
+    return { correo: correo, tipo: admins.indexOf(String(g.id)) >= 0 ? 'Admin' : 'Guest', equipo: ((g.tipo || 'Equipo') + ' ' + String(g.id).slice(0, 4)).trim(), ip: g.ip, veces: g.veces };
   }).sort(function (a, b) { return b.veces - a.veces; });
   return json({ ok: true,
     respuestas: filas.map(function (r) {

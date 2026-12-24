@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { config } from '../config'
+import { dispositivo } from '../visitas'
 
 const { servicio } = config.confirmacion
 type Respuesta = { fecha: string; nombre: string; correo: string; asiste: boolean }
@@ -14,7 +15,7 @@ export default function Admin() {
   const [clave, setClave] = useState('')
   const [lista, setLista] = useState<Respuesta[] | null>(null)
   const [aviso, setAviso] = useState('')
-  const [tabla, setTabla] = useState<{ correo: string; equipo?: string; ip: string; veces: number }[]>([])
+  const [tabla, setTabla] = useState<{ correo: string; tipo?: string; equipo?: string; ip: string; veces: number }[]>([])
   const [visitas, setVisitas] = useState<Visitas | null>(null)
 
   async function ver(e: FormEvent) {
@@ -22,7 +23,7 @@ export default function Admin() {
     if (!servicio) return setAviso('Las confirmaciones todavía no están conectadas.')
     setAviso('Cargando…')
     try {
-      const r = await (await fetch(servicio, { method: 'POST', body: JSON.stringify({ accion: 'lista', clave }) })).json()
+      const r = await (await fetch(servicio, { method: 'POST', body: JSON.stringify({ accion: 'lista', clave, id: dispositivo() }) })).json()
       if (!r.ok) return setAviso(r.error)
       setLista(r.respuestas); setTabla(r.tabla ?? []); setVisitas(r.visitas ?? null); setAviso('')
     } catch { setAviso('No se pudo cargar. Revisa tu conexión.') }
@@ -43,17 +44,18 @@ export default function Admin() {
         <section className="mt-8 text-left">
           <h2 className="text-[24px] font-semibold">Visitas</h2>
           <table className="w-full text-[14px]">
-            <thead><tr className="border-b border-dorado text-left"><th className="py-1">Correo</th><th>Equipo / IP</th><th className="text-right">Veces</th></tr></thead>
+            <thead><tr className="border-b border-dorado text-left"><th className="py-1">Correo</th><th>Equipo / IP</th><th>Tipo</th><th className="text-right">Veces</th></tr></thead>
             <tbody>
               {tabla.map((f, i) => (
                 <tr key={i} className="border-b border-dorado/40 align-top">
                   <td className="py-1 pr-2 break-all">{f.correo || 'Sin confirmar'}</td>
                   <td className="pr-2 break-all">{f.equipo}<span className="block text-bronce">{f.ip}</span></td>
+                  <td className="pr-2">{f.tipo}</td>
                   <td className="text-right">{f.veces}</td>
                 </tr>
               ))}
             </tbody>
-            <tfoot><tr className="font-semibold"><td className="py-2" colSpan={2}>Total de visitas</td><td className="text-right">{visitas.total}</td></tr></tfoot>
+            <tfoot><tr className="font-semibold"><td className="py-2" colSpan={3}>Total de visitas</td><td className="text-right">{visitas.total}</td></tr></tfoot>
           </table>
           {visitas.ultima && <p className="text-[14px] text-bronce">Última: {cuando(visitas.ultima)}</p>}
         </section>
