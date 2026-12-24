@@ -25,7 +25,7 @@ export default function App() {
   return (
     <>
       <Defs />
-      <Petalos />
+      {abierta && <Petalos />}
       <AnimatePresence>{!abierta && <Sobre onAbierto={() => setAbierta(true)} />}</AnimatePresence>
 
       <main className="papel mx-auto max-w-[430px] overflow-hidden" inert={!abierta}>

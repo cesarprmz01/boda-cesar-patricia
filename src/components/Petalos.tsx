@@ -4,7 +4,7 @@ const petalos = Array.from({ length: 18 }, (_, i) => ({
   left: (i * 37 + 5) % 100,
   size: 12 + ((i * 7) % 11),
   dur: 9 + ((i * 5) % 8),
-  delay: -((i * 13) % 17),
+  delay: ((i * 13) % 17) * 0.35,
   tono: tonos[i % tonos.length],
 }))
 
