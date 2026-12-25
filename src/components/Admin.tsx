@@ -1,6 +1,7 @@
 import { Fragment, useState, type FormEvent } from 'react'
 import { config } from '../config'
 import { dispositivo } from '../visitas'
+import Presupuesto from '../presupuesto/Presupuesto'
 
 const { servicio } = config.confirmacion
 type Respuesta = { fecha: string; nombre: string; correo: string; asiste: boolean }
@@ -13,6 +14,8 @@ const cuando = (f: string | null) => f
 /** Panel de los novios: se abre agregando ?admin al final del enlace. */
 export default function Admin() {
   const [clave, setClave] = useState('')
+  const [sesion, setSesion] = useState('') // clave ya validada por el servidor
+  const [seccion, setSeccion] = useState<'invitados' | 'presupuesto'>('invitados')
   const [lista, setLista] = useState<Respuesta[] | null>(null)
   const [aviso, setAviso] = useState('')
   const [tabla, setTabla] = useState<{ correo: string; tipo?: string; equipo?: string; ip: string; veces: number; fechas?: string[] }[]>([])
@@ -26,15 +29,24 @@ export default function Admin() {
     try {
       const r = await (await fetch(servicio, { method: 'POST', body: JSON.stringify({ accion: 'lista', clave, id: dispositivo() }) })).json()
       if (!r.ok) return setAviso(r.error)
-      setLista(r.respuestas); setTabla(r.tabla ?? []); setVisitas(r.visitas ?? null); setAviso('')
+      setSesion(clave); setLista(r.respuestas); setTabla(r.tabla ?? []); setVisitas(r.visitas ?? null); setAviso('')
     } catch { setAviso('No se pudo cargar. Revisa tu conexión.') }
   }
 
   const si = lista?.filter((r) => r.asiste) ?? []
   const no = lista?.filter((r) => !r.asiste) ?? []
   return (
-    <main className="papel mx-auto min-h-screen max-w-[430px] px-7 py-12 text-center">
-      <h1 className="caligrafia mb-8 text-[40px]">Confirmados</h1>
+    <main className={`papel mx-auto min-h-screen px-5 py-10 text-center ${seccion === 'presupuesto' ? 'max-w-5xl' : 'max-w-[430px]'}`}>
+      <h1 className="caligrafia fuera-pdf mb-6 text-[40px]">{seccion === 'presupuesto' ? 'Presupuesto' : 'Confirmados'}</h1>
+      {sesion && (
+        <nav aria-label="Secciones del panel" className="fuera-pdf mb-6 flex justify-center gap-2">
+          {(['invitados', 'presupuesto'] as const).map((s) => (
+            <button key={s} type="button" aria-current={seccion === s ? 'page' : undefined} onClick={() => setSeccion(s)}
+              className={`boton ${seccion === s ? '' : 'boton-claro'}`}>{s === 'invitados' ? 'Invitados' : 'Presupuesto'}</button>
+          ))}
+        </nav>
+      )}
+      {seccion === 'presupuesto' ? <Presupuesto clave={sesion} /> : <>
       <form onSubmit={ver} className="space-y-4">
         <label className="block text-left"><span className="versalitas">Clave de los novios</span>
           <input type="password" className="campo" required value={clave} onChange={(e) => setClave(e.target.value)} /></label>
@@ -93,6 +105,7 @@ export default function Admin() {
           </ul>
         </section>
       ))}
+      </>}
     </main>
   )
 }

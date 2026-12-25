@@ -52,3 +52,13 @@ body {
 @keyframes caer { to { transform: translateY(calc(100vh + 60px)); } }
 @keyframes girar { from { transform: translateX(-14px) rotate(-30deg); } to { transform: translateX(14px) rotate(60deg) rotateY(55deg); } }
 @media (prefers-reduced-motion: reduce) { .petalos { display: none; } }
+
+/* Presupuesto: al guardar como PDF solo sale el reporte */
+.solo-print { display: none; }
+@media print {
+  .no-print, .fuera-pdf { display: none !important; }
+  .solo-print { display: block; font-size: 11pt; }
+  .solo-print table { width: 100%; border-collapse: collapse; }
+  .solo-print th, .solo-print td { border-bottom: 1px solid #b49a65; padding: 3px 4px; text-align: left; }
+  body, .papel { background: #fff; }
+}

@@ -26,6 +26,7 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.accion === 'lista') return lista(d.clave, d.id);
+    if (d.accion === 'presupuesto') return presupuesto(d);
     if (d.accion === 'visita') return visita(d.id, d.ip, d.equipo);
     const f = d.f ? buscar(d.f) : null;
     if (d.f && !f) return json({ ok: false, error: 'Este enlace no es válido.' });
@@ -63,8 +64,8 @@ function doPost(e) {
   }
 }
 
-/** Lista para los novios. La clave vive en Propiedades del script (CLAVE), nunca en la web. */
-function lista(clave, id) {
+/** Acceso solo para los novios: regresa la respuesta de rechazo, o null si la clave es correcta. */
+function negar(clave) {
   const real = PropertiesService.getScriptProperties().getProperty('CLAVE') || '';
   const cache = CacheService.getScriptCache();
   const fallos = Number(cache.get('fallos') || 0);
@@ -73,6 +74,13 @@ function lista(clave, id) {
     cache.put('fallos', String(fallos + 1), 600);
     return json({ ok: false, error: 'Clave incorrecta.' });
   }
+  return null;
+}
+
+/** Lista para los novios. La clave vive en Propiedades del script (CLAVE), nunca en la web. */
+function lista(clave, id) {
+  const negado = negar(clave);
+  if (negado) return negado;
   const filas = SpreadsheetApp.getActive().getSheetByName('Respuestas').getDataRange().getValues().slice(1);
   // Quien entra con la clave queda marcado como admin (también sus visitas anteriores).
   const props = PropertiesService.getScriptProperties();
