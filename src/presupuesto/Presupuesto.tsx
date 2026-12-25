@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Reorder, useDragControls } from 'framer-motion'
 import { config } from '../config'
-import { aCentavos, aTexto, filas, pesos, resumen, type Categoria, type Datos, type Estado, type Fila, type Pago } from './calculos'
+import { aCentavos, aTexto, filas, hoyMx, pesos, resumen, type Categoria, type Datos, type Estado, type Fila, type Pago } from './calculos'
 import { xlsx } from './exportar'
 import { Categorias, FormConcepto, Pagos, Panel, type Enviar } from './Formularios'
 
@@ -104,7 +104,7 @@ export default function Presupuesto({ clave }: { clave: string }) {
   return (
     <div className="mt-6 text-left">
       <div className="no-print">
-        {error && !abierto && <p role="alert" className="mb-3 bg-red-100 px-3 py-2 text-red-900">{error}</p>}
+        {error && !abierto && !borrado && <p role="alert" className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-md border border-red-800/40 bg-red-100 px-3 py-2 text-red-900">{error} <button type="button" className="min-h-11 underline" onClick={() => setError('')}>Cerrar</button></p>}
         <p role="status" className="h-5 text-center text-[14px] text-bronce">{ocupado ? 'Guardando…' : ''}</p>
 
         <section aria-label="Resumen" className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -286,6 +286,36 @@ function Concepto({ f, mover, categorias, enviar, editar, pagar, borrar, reorden
           {categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
         </select>
       </div>
+      {f.pendiente > 0 && <Abono f={f} enviar={enviar} />}
     </div>
+  )
+}
+
+/** Abono rápido desde la tarjeta, con la fecha de hoy. Método y referencia se completan en «Pagos». */
+function Abono({ f, enviar }: { f: Fila; enviar: Enviar }) {
+  const [texto, setTexto] = useState('')
+  const [aviso, setAviso] = useState('')
+  const [guardando, setGuardando] = useState(false)
+  return (
+    <form className="mt-2 md:col-span-full" onSubmit={async (e) => {
+      e.preventDefault()
+      const importe = aCentavos(texto)
+      if (!importe) return setAviso('Escribe un importe mayor a cero.')
+      if (importe > f.pendiente) return setAviso(`Solo faltan ${pesos(f.pendiente)}. Si el costo subió, cambia el definitivo.`)
+      setAviso('')
+      setGuardando(true)
+      if (await enviar('guardarPago', { concepto: f.id, importe_centavos: importe, fecha: hoyMx() })) {
+        setTexto('')
+        setAviso(`Abono de ${pesos(importe)} registrado.`)
+      }
+      setGuardando(false)
+    }}>
+      <div className="flex gap-2 md:max-w-sm">
+        <input inputMode="decimal" value={texto} onChange={(e) => { setTexto(e.target.value); setAviso('') }} placeholder="Abono $" aria-label={`Abono para ${f.nombre}`}
+          className="min-h-11 min-w-0 flex-1 border-b border-dorado bg-transparent text-[18px]" />
+        <button className="boton" disabled={guardando || !texto.trim()}>{guardando ? 'Guardando…' : 'Abonar'}</button>
+      </div>
+      {aviso && <p role="status" className="text-[15px] text-bronce">{aviso}</p>}
+    </form>
   )
 }
